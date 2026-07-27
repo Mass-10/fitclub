@@ -13,10 +13,10 @@ import type { DashboardOutletContext } from "./Page";
 
 const defaultOverview: DashboardOverview = {
     stats: [
-        { id: "views", title: "Views", value: 7232, change: "+11.2%", trend: "up" },
-        { id: "visits", title: "Visits", value: 3537, change: "+2.2%", trend: "up" },
-        { id: "newUsers", title: "New Users", value: 396, change: "+3.7%", trend: "up" },
-        { id: "activeUsers", title: "Active Users", value: 1232, change: "+4.3%", trend: "up" },
+        { id: "views", title: "Vues du site", value: 7232, change: "+11.2%", trend: "up" },
+        { id: "visits", title: "Réservations", value: 3537, change: "+2.2%", trend: "up" },
+        { id: "newUsers", title: "Nouveaux clients", value: 396, change: "+3.7%", trend: "up" },
+        { id: "activeUsers", title: "Clients actifs", value: 1232, change: "+4.3%", trend: "up" },
     ],
     totalUsers: {
         labels: ["Jan", "Fev", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
@@ -74,7 +74,7 @@ export default function Overview() {
     const cardColors = useMemo(() => ["bg-blue-100", "bg-purple-100", "bg-orange-100", "bg-red-100"], []);
 
     return (
-        <div className="min-h-screen bg-white px-4 pb-6 pt-20 dark:bg-gray-950 sm:px-6 lg:ml-54 lg:pt-21">
+        <div className="min-h-screen bg-white px-4 pb-6 pt-20 dark:bg-gray-950 sm:px-6 dashboard-content lg:pt-21">
             <div>
                 <h2 className="font-bold text-black dark:text-white">Overview</h2>
                 {error ? (

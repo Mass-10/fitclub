@@ -119,28 +119,28 @@ const getOverview = async (req, res, next) => {
       stats: [
         {
           id: 'views',
-          title: 'Views',
+          title: 'Vues du site',
           value: totalViews,
           change: '+0%',
           trend: 'up',
         },
         {
           id: 'visits',
-          title: 'Visits',
+          title: 'Réservations',
           value: totalBookings,
           change: '+0%',
           trend: 'up',
         },
         {
           id: 'newUsers',
-          title: 'New Users',
+          title: 'Nouveaux clients',
           value: newUsersThisMonth,
           change: percentChange(newUsersThisMonth, newUsersLastMonth),
           trend: newUsersThisMonth >= newUsersLastMonth ? 'up' : 'down',
         },
         {
           id: 'activeUsers',
-          title: 'Active Users',
+          title: 'Clients actifs',
           value: activeUsers,
           change: '+0%',
           trend: 'up',

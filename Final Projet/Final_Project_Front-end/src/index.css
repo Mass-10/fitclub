@@ -8,3 +8,15 @@ body,
     min-height: 100%;
     margin: 0;
 }
+
+/* Largeur de la sidebar, pilotée en JS par Sidebar.tsx (13.5rem ouverte, 5rem repliée) */
+:root {
+    --sidebar-w: 13.5rem;
+}
+
+@media (min-width: 1024px) {
+    .dashboard-content {
+        margin-left: var(--sidebar-w);
+        transition: margin-left 0.2s ease;
+    }
+}

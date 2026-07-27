@@ -7,15 +7,21 @@ const {
   getCourseCoaches,
   addCoachToCourse,
   removeCoachFromCourse,
+  getFavoriteCourses,
+  addFavoriteCourse,
+  removeFavoriteCourse,
 } = require('../controllers/courseController');
 const { protect, authorize } = require('../middleware/authMiddleware');
 
-// IMPORTANT : "/mine" doit être déclaré avant "/:id" pour ne pas être
-// intercepté par la route paramétrée (sinon Express chercherait un cours
-// dont l'id est littéralement "mine").
+// IMPORTANT : "/mine" et "/favorites" doivent être déclarés avant "/:id"
+// pour ne pas être interceptés par la route paramétrée (sinon Express
+// chercherait un cours dont l'id est littéralement "mine" ou "favorites").
 router.get('/mine', protect, authorize('coach'), getMyCourses);
+router.get('/favorites', protect, getFavoriteCourses);
 router.get('/', getCourses);
 router.get('/:id', getCourseById);
+router.post('/:id/favorite', protect, addFavoriteCourse);
+router.delete('/:id/favorite', protect, removeFavoriteCourse);
 
 // Gestion des coachs assignés à un cours (dashboard admin)
 router.get('/:courseId/coaches', protect, authorize('admin'), getCourseCoaches);

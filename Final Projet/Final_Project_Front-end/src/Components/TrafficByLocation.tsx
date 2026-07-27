@@ -46,7 +46,7 @@ export default function TrafficByLocation({ isDark, chartData }: TrafficByLocati
 
     return (
         <div className="mt-4 rounded-2xl p-4 shadow-sm dark:bg-gray-800">
-            <h2 className="mb-4 text-lg font-bold dark:text-white">Traffic by Location</h2>
+            <h2 className="mb-4 text-lg font-bold dark:text-white">Clients par pays</h2>
             <div className="h-[300px]">
                 <canvas ref={canvasRef} />
             </div>

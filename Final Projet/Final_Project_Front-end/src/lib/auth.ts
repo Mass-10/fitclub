@@ -36,6 +36,7 @@ export const readStoredUser = (): AuthUser | null => {
       city: parsed.city ?? "",
       country: parsed.country ?? "",
       createdAt: parsed.createdAt ?? "",
+      photoUrl: parsed.photoUrl ?? "",
     };
   } catch {
     return null;
