@@ -125,27 +125,4 @@ const updateMe = async (req, res, next) => {
   }
 };
 
-// @desc    Mettre à jour la photo de profil de l'utilisateur connecté
-// @route   PATCH /api/auth/me/photo
-// @access  Privé
-// @body    multipart/form-data, champ "photo"
-const updatePhoto = async (req, res, next) => {
-  try {
-    if (!req.file) {
-      return res.status(400).json({ message: 'Aucun fichier reçu' });
-    }
-
-    const photoUrl = `/uploads/avatars/${req.file.filename}`;
-    const user = await User.findByIdAndUpdate(
-      req.user._id,
-      { photoUrl },
-      { new: true }
-    );
-
-    res.json({ user });
-  } catch (error) {
-    next(error);
-  }
-};
-
-module.exports = { register, login, forgotPassword, getMe, updateMe, updatePhoto };
+module.exports = { register, login, forgotPassword, getMe, updateMe };

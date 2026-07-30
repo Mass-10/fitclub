@@ -24,14 +24,14 @@ export default function TotalUsers({ isDark, chartData }: TotalUsersProps) {
                 labels: chartData.labels,
                 datasets: [
                     {
-                        label: "Cette année",
+                        label: "This Year",
                         data: chartData.thisYear,
                         borderColor: "#4F46E5",
                         backgroundColor: "rgba(79, 70, 229, 0.15)",
                         tension: 0.25,
                     },
                     {
-                        label: "Année dernière",
+                        label: "Last Year",
                         data: chartData.lastYear,
                         borderColor: "#A5B4FC",
                         backgroundColor: "rgba(165, 180, 252, 0.15)",
@@ -61,7 +61,7 @@ export default function TotalUsers({ isDark, chartData }: TotalUsersProps) {
 
     return (
         <div className="mt-4 rounded-2xl p-4 shadow-sm dark:bg-gray-800">
-            <h2 className="mb-4 text-lg font-bold dark:text-white">Nouveaux clients par mois</h2>
+            <h2 className="mb-4 text-lg font-bold dark:text-white">Total Users</h2>
             <div className="h-[300px]">
                 <canvas ref={canvasRef} />
             </div>

@@ -1,10 +1,7 @@
 import { useEffect, useState } from "react";
-import type { ChangeEvent, FormEvent } from "react";
+import type { FormEvent } from "react";
 import {
   getCourses,
-  getFavoriteCourses,
-  addFavoriteCourse,
-  removeFavoriteCourse,
   getCurrentUser,
   getDashboardClients,
   updateCurrentUser,
@@ -15,8 +12,6 @@ import {
   markNotificationAsRead,
   markAllNotificationsAsRead,
   deleteNotification,
-  uploadProfilePhoto,
-  getPhotoUrl,
 } from "../lib/api";
 import type { AuthUser, Course, DashboardClient, UpdateProfilePayload, CourseCoach, Notification } from "../lib/api";
 import { persistAuth, readStoredToken, readStoredUser } from "../lib/auth";
@@ -28,7 +23,7 @@ type DashboardSectionProps = {
 };
 
 const contentClassName =
-  "min-h-screen bg-white px-4 pb-6 pt-20 dark:bg-gray-950 sm:px-6 dashboard-content lg:pt-21";
+  "min-h-screen bg-white px-4 pb-6 pt-20 dark:bg-gray-950 sm:px-6 lg:ml-54 lg:pt-21";
 
 function DashboardSection({ title, subtitle, children }: DashboardSectionProps) {
   return (
@@ -171,8 +166,6 @@ export function DashboardCoursesPage() {
   const [courses, setCourses] = useState<Course[]>(FALLBACK_COURSES);
   const [coachesMap, setCoachesMap] = useState<Record<string, CourseCoach[]>>({});
   const [error, setError] = useState("");
-  const [favoriteIds, setFavoriteIds] = useState<Set<string>>(new Set());
-  const token = readStoredToken();
 
   useEffect(() => {
     let isMounted = true;
@@ -191,53 +184,12 @@ export function DashboardCoursesPage() {
       }
     };
 
-    const loadFavorites = async () => {
-      if (!token) return;
-      try {
-        const response = await getFavoriteCourses(token);
-        if (isMounted) {
-          setFavoriteIds(new Set(response.courses.map((c) => c.id)));
-        }
-      } catch (err) {
-        console.error("Erreur chargement favoris", err);
-      }
-    };
-
     void loadCourses();
-    void loadFavorites();
 
     return () => {
       isMounted = false;
     };
-  }, [token]);
-
-  const toggleFavorite = async (courseId: string) => {
-    if (!token) return;
-    const isFavorite = favoriteIds.has(courseId);
-
-    // Mise à jour optimiste (l'UI réagit tout de suite)
-    setFavoriteIds((prev) => {
-      const next = new Set(prev);
-      if (isFavorite) next.delete(courseId);
-      else next.add(courseId);
-      return next;
-    });
-
-    try {
-      if (isFavorite) await removeFavoriteCourse(token, courseId);
-      else await addFavoriteCourse(token, courseId);
-      window.dispatchEvent(new Event("favorites-changed"));
-    } catch (err) {
-      console.error("Erreur mise à jour favori", err);
-      // on annule le changement optimiste en cas d'échec
-      setFavoriteIds((prev) => {
-        const next = new Set(prev);
-        if (isFavorite) next.add(courseId);
-        else next.delete(courseId);
-        return next;
-      });
-    }
-  };
+  }, []);
 
   const formatAvailability = (course: Course) => {
     if (typeof course.availableSpots !== "number") return "—";
@@ -273,7 +225,6 @@ export function DashboardCoursesPage() {
                 <th className="px-2 py-3 font-medium">Horaire</th>
                 <th className="px-2 py-3 font-medium">Coach</th>
                 <th className="px-2 py-3 font-medium">Disponibilite</th>
-                <th className="px-2 py-3 font-medium">Favori</th>
               </tr>
             </thead>
             <tbody>
@@ -300,16 +251,6 @@ export function DashboardCoursesPage() {
                     </td>
                     <td className="px-2 py-3 text-gray-600 dark:text-gray-300">{displayCoaches}</td>
                     <td className="px-2 py-3 text-gray-600 dark:text-gray-300">{formatAvailability(course)}</td>
-                    <td className="px-2 py-3">
-                      <button
-                        type="button"
-                        onClick={() => toggleFavorite(course.id)}
-                        aria-label={favoriteIds.has(course.id) ? "Retirer des favoris" : "Ajouter aux favoris"}
-                        className="text-xl leading-none"
-                      >
-                        {favoriteIds.has(course.id) ? "★" : "☆"}
-                      </button>
-                    </td>
                   </tr>
                 );
               })}
@@ -512,8 +453,6 @@ export function DashboardUserProfilePage() {
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-  const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
-  const [photoError, setPhotoError] = useState("");
 
   useEffect(() => {
     let isMounted = true;
@@ -580,26 +519,6 @@ export function DashboardUserProfilePage() {
     }
   };
 
-  const handlePhotoChange = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = ""; // permet de re-choisir le même fichier ensuite
-    if (!file || !token) return;
-
-    setPhotoError("");
-    setIsUploadingPhoto(true);
-
-    try {
-      const response = await uploadProfilePhoto(token, file);
-      setUser(response.user);
-      persistAuth(token, response.user);
-    } catch (uploadError) {
-      const message = uploadError instanceof Error ? uploadError.message : "Échec de l'envoi de la photo.";
-      setPhotoError(message);
-    } finally {
-      setIsUploadingPhoto(false);
-    }
-  };
-
   return (
     <DashboardSection title="User Profile" subtitle="Informations du compte connecte.">
       <section className="rounded-xl border border-gray-200 p-5 dark:border-gray-800">
@@ -607,32 +526,6 @@ export function DashboardUserProfilePage() {
         {isLoading ? (
           <p className="mt-3 text-sm text-gray-600 dark:text-gray-300">Chargement du profil...</p>
         ) : null}
-
-        <div className="mt-4 flex items-center gap-4">
-          {getPhotoUrl(user?.photoUrl) ? (
-            <img
-              src={getPhotoUrl(user?.photoUrl) ?? undefined}
-              alt="Photo de profil"
-              className="h-16 w-16 rounded-full object-cover"
-            />
-          ) : (
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gray-200 text-lg font-medium text-gray-500 dark:bg-gray-800 dark:text-gray-400">
-              {(user?.name ?? "?").charAt(0).toUpperCase()}
-            </div>
-          )}
-          <label className="cursor-pointer rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-900">
-            {isUploadingPhoto ? "Envoi..." : "Changer la photo"}
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              className="hidden"
-              onChange={handlePhotoChange}
-              disabled={isUploadingPhoto}
-            />
-          </label>
-        </div>
-        {photoError ? <p className="mt-2 text-sm text-red-600">{photoError}</p> : null}
-
         <dl className="mt-4 space-y-3 text-sm">
           <div>
             <dt className="text-gray-500 dark:text-gray-400">Nom</dt>
@@ -783,7 +676,7 @@ export function DashboardCorporatePage() {
   ];
 
   return (
-    <DashboardSection title="Entreprises" subtitle="Offres entreprises et suivi des programmes.">
+    <DashboardSection title="Corporate" subtitle="Offres entreprises et suivi des programmes.">
       <section className="rounded-xl border border-gray-200 p-5 dark:border-gray-800 xl:col-span-2">
         <h3 className="text-sm font-semibold text-gray-900 dark:text-white">Programmes</h3>
         <div className="mt-4 grid gap-3 md:grid-cols-3">
@@ -808,7 +701,7 @@ export function DashboardBlogPage() {
   ];
 
   return (
-    <DashboardSection title="Articles" subtitle="Contenu editorial et publications recentes.">
+    <DashboardSection title="Blog" subtitle="Contenu editorial et publications recentes.">
       <section className="rounded-xl border border-gray-200 p-5 dark:border-gray-800 xl:col-span-2">
         <div className="space-y-4">
           {posts.map((post) => (
@@ -859,7 +752,7 @@ export function DashboardSocialPage() {
   };
 
   return (
-    <DashboardSection title="Reseaux sociaux" subtitle="Suivi des interactions communautaires.">
+    <DashboardSection title="Social" subtitle="Suivi des interactions communautaires.">
       {messages.map((message) => (
         <a
           key={message.platform}
