@@ -4,6 +4,7 @@ const cors = require('cors');
 const morgan = require('morgan');
 const { notFound, errorHandler } = require('./middleware/errorMiddleware');
 const trackAnalytics = require('./middleware/analyticsMiddleware');
+const { stripeWebhook } = require('./controllers/paymentController');
 
 const authRoutes = require('./routes/authRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
@@ -15,10 +16,6 @@ const coachRoutes = require('./routes/coachRoutes');
 
 const app = express();
 
-// CLIENT_URL peut contenir un ou plusieurs domaines séparés par des virgules
-// (ex : votre domaine de prod Vercel + des URLs de preview). La comparaison
-// ignore volontairement un "/" final, car les navigateurs n'en envoient
-// jamais dans l'en-tête Origin — une erreur de copier-coller fréquente sinon.
 const allowedOrigins = (process.env.CLIENT_URL || '')
   .split(',')
   .map((o) => o.trim().replace(/\/$/, ''))
@@ -27,7 +24,6 @@ const allowedOrigins = (process.env.CLIENT_URL || '')
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Pas d'origine (ex : Postman, curl, requêtes serveur-à-serveur) : autorisé
       if (!origin) return callback(null, true);
       const normalized = origin.replace(/\/$/, '');
       if (allowedOrigins.length === 0 || allowedOrigins.includes(normalized)) {
@@ -39,16 +35,19 @@ app.use(
     credentials: true,
   })
 );
+
+// IMPORTANT : la route webhook Stripe doit être déclarée AVANT express.json(),
+// car Stripe a besoin du corps brut (raw) de la requête pour vérifier la signature.
+app.post('/api/payments/webhook', express.raw({ type: 'application/json' }), stripeWebhook);
+
 app.use(express.json());
 app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
 if (process.env.NODE_ENV !== 'production') {
   app.use(morgan('dev'));
 }
 
-// Journalise chaque requête API pour les statistiques du dashboard
 app.use(trackAnalytics);
 
-// Route de santé (utile pour vérifier que le déploiement fonctionne)
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'API FitClub opérationnelle' });
 });
