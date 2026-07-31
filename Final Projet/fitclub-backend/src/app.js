@@ -52,6 +52,18 @@ app.use(trackAnalytics);
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'API FitClub opérationnelle' });
 });
+// Route d'accueil pour Render et les tests navigateur
+app.get('/', (req, res) => {
+  res.status(200).json({ message: "Bienvenue sur l'API FitClub !" });
+});
+
+// Tes autres routes
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', message: 'API FitClub opérationnelle' });
+});
+
+app.use('/api/auth', authRoutes);
+
 
 app.use('/api/auth', authRoutes);
 app.use('/api/dashboard', dashboardRoutes);
