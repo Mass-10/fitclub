@@ -45,6 +45,9 @@ export default function BookingPage() {
   const [currentBookingId, setCurrentBookingId] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(undefined);
   const [phoneNumber, setPhoneNumber] = useState(user?.phone || "");
+  const [cardNumber, setCardNumber] = useState("");
+  const [cardExpiry, setCardExpiry] = useState("");
+  const [cardCvv, setCardCvv] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
 
   useEffect(() => {
@@ -116,14 +119,30 @@ export default function BookingPage() {
         return;
       }
 
+      if (paymentMethod === "card") {
+        if (!cardNumber || !cardExpiry || !cardCvv) {
+          setError("Veuillez renseigner les informations de votre carte bancaire");
+          return;
+        }
+      }
+
       const payment = await processPayment(token, {
         bookingId: currentBookingId,
         paymentMethod,
         phoneNumber: paymentMethod !== "card" ? phoneNumber : undefined,
+        cardDetails:
+          paymentMethod === "card"
+            ? {
+                number: cardNumber,
+                expiry: cardExpiry,
+                cvv: cardCvv,
+              }
+            : undefined,
       });
 
       if (payment.payment.status === "completed") {
-        setBookingStep("success");
+        navigate(`/booking-confirmation/${currentBookingId}`);
+        return;
       } else {
         setError("Paiement échoué");
       }
@@ -169,6 +188,13 @@ export default function BookingPage() {
             <div className="space-y-6">
               <div>
                 <h2 className="mb-4 text-xl font-semibold text-white">Choisir un abonnement</h2>
+                {typeof course.availableSpots === 'number' && (
+                  <p className={`mb-4 text-sm ${course.availableSpots > 0 ? 'text-green-300' : 'text-red-400'}`}>
+                    {course.availableSpots > 0
+                      ? `${course.availableSpots} place${course.availableSpots > 1 ? 's' : ''} disponibles`
+                      : 'Ce cours est complet'}
+                  </p>
+                )}
 
                 <div className="space-y-3">
                   <label className="cursor-pointer rounded-lg border border-gray-600 p-4 transition hover:bg-gray-800/50">
@@ -228,9 +254,14 @@ export default function BookingPage() {
                 <p className="mb-4 text-gray-300">
                   Montant total: <span className="text-2xl font-bold text-orange-300">{amount} FCFA</span>
                 </p>
+                {course.availableSpots === 0 && (
+                  <p className="mb-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-200">
+                    Ce cours est complet. Vérifiez un autre créneau ou réessayez plus tard.
+                  </p>
+                )}
                 <button
                   onClick={handleCreateBooking}
-                  disabled={isProcessing}
+                  disabled={isProcessing || course.availableSpots === 0}
                   className="w-full rounded-lg bg-orange-500 px-4 py-3 font-bold text-white transition hover:bg-orange-600 disabled:bg-gray-600"
                 >
                   {isProcessing ? "Traitement..." : "Procéder au paiement"}
@@ -281,7 +312,10 @@ export default function BookingPage() {
                       name="payment"
                       value="card"
                       checked={paymentMethod === "card"}
-                      onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
+                      onChange={(e) => {
+                        setPaymentMethod(e.target.value as PaymentMethod);
+                        setPhoneNumber(user?.phone || "");
+                      }}
                       className="mr-3"
                     />
                     <div className="flex-1">
@@ -304,6 +338,45 @@ export default function BookingPage() {
                   </div>
                 )}
               </div>
+              {paymentMethod === "card" && (
+                <div className="space-y-4 mb-6 rounded-lg border border-gray-600 bg-gray-800 p-4">
+                  <p className="text-sm font-semibold text-white">Détails de la carte</p>
+
+                  <label className="block text-sm text-gray-300">
+                    Numéro de carte
+                    <input
+                      type="text"
+                      value={cardNumber}
+                      onChange={(e) => setCardNumber(e.target.value)}
+                      placeholder="0000 0000 0000 0000"
+                      className="mt-2 w-full rounded-lg border border-gray-600 bg-gray-700 px-4 py-2 text-white focus:outline-none focus:border-orange-500"
+                    />
+                  </label>
+
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <label className="block text-sm text-gray-300">
+                      Date d'expiration
+                      <input
+                        type="text"
+                        value={cardExpiry}
+                        onChange={(e) => setCardExpiry(e.target.value)}
+                        placeholder="MM/AA"
+                        className="mt-2 w-full rounded-lg border border-gray-600 bg-gray-700 px-4 py-2 text-white focus:outline-none focus:border-orange-500"
+                      />
+                    </label>
+                    <label className="block text-sm text-gray-300">
+                      CVV
+                      <input
+                        type="password"
+                        value={cardCvv}
+                        onChange={(e) => setCardCvv(e.target.value)}
+                        placeholder="123"
+                        className="mt-2 w-full rounded-lg border border-gray-600 bg-gray-700 px-4 py-2 text-white focus:outline-none focus:border-orange-500"
+                      />
+                    </label>
+                  </div>
+                </div>
+              )}
 
               <div className="border-t border-gray-600 pt-6">
                 <p className="mb-4 text-gray-300">

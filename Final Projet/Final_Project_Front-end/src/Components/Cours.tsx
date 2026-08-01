@@ -7,6 +7,7 @@ import img4 from "../assets/photo (1).jpg";
 import img5 from "../assets/photo (2).jpg";
 import img8 from "../assets/photo (5).jpg";
 import { getCourses, type Course } from "../lib/api";
+import { getCourseSlugFromId } from "../lib/courses";
 import { readStoredUser, userIsAdmin } from "../lib/auth";
 
 // Les images sont des assets locaux au frontend : l'API ne les connaît pas,
@@ -324,7 +325,7 @@ export default function Cours() {
                                             type="button"
                                             className="mt-2 inline-flex w-full items-center justify-center rounded-md bg-orange-300 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-[#181818] opacity-100 transition-opacity duration-250 md:opacity-0 md:group-hover:opacity-100"
                                         >
-                                            <Link to={`/booking/${sportClass.title.toLowerCase().replace(/\s+/g, "-")}`} className="w-full text-center">
+                                            <Link to={`/booking/${getCourseSlugFromId(sportClass.id) ?? sportClass.id}`} className="w-full text-center">
                                                 Reserver
                                             </Link>
                                         </button>

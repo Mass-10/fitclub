@@ -11,6 +11,8 @@ import ForgotPasswordPage from "./Components/ForgotPasswordPage";
 import RegisterPage from "./Components/RegisterPage";
 import BookingPage from "./Components/BookingPage";
 import DashboardBookingsPage from "./Components/DashboardBookingsPage";
+import BookingConfirmationPage from "./Components/BookingConfirmationPage";
+import BookingDetailPage from "./Components/BookingDetailPage";
 import DashboardMyCoursesPage from "./Components/DashboardMyCoursesPage";
 import DashboardCourseStudentsPage from "./Components/DashboardCourseStudentsPage";
 import Overview from "./Components/Overview";
@@ -106,6 +108,7 @@ export default function App() {
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/booking/:courseId" element={<BookingPage />} />
+            <Route path="/booking-confirmation/:bookingId" element={<BookingConfirmationPage />} />
 
             {/* Dashboard */}
             <Route element={<RequireAuth />}>
@@ -113,6 +116,7 @@ export default function App() {
                     <Route index element={<Overview />} />
                     <Route path="courses" element={<DashboardCoursesPage />} />
                     <Route path="bookings" element={<DashboardBookingsPage />} />
+                    <Route path="bookings/:bookingId" element={<BookingDetailPage />} />
                     <Route element={<RequireAdminOnly />}>
                         <Route path="clients" element={<DashboardClientsPage />} />
                         <Route path="course-coaches" element={<DashboardCourseCoachesPage />} />

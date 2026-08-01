@@ -320,7 +320,9 @@ export const createBooking = async (token: string, payload: BookingPayload) => {
 export const getMyBookings = async (token: string) => {
   return apiRequest<{ bookings: Booking[] }>("/bookings/me", { token });
 };
-
+export const getBookingById = async (token: string, bookingId: string) => {
+  return apiRequest<{ booking: Booking }>(`/bookings/${bookingId}`, { token });
+};
 // Payment API Functions
 export const processPayment = async (token: string, payload: PaymentPayload) => {
   return apiRequest<{ payment: { id: string; status: string; redirectUrl?: string } }>("/payments/process", {

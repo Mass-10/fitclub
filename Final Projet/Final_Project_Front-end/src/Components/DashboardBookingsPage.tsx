@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { readStoredToken } from "../lib/auth";
 import { getMyBookings, type Booking } from "../lib/api";
 
 export default function DashboardBookingsPage() {
   const token = readStoredToken();
+  const navigate = useNavigate();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -118,6 +120,15 @@ export default function DashboardBookingsPage() {
                     {booking.paymentStatus === "completed" ? "Confirmé" : "En attente"}
                   </p>
                 </div>
+              </div>
+              <div className="mt-4 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => navigate(`/page-dashboard/bookings/${booking.id}`)}
+                  className="rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-orange-600"
+                >
+                  Voir le détail
+                </button>
               </div>
             </div>
           ))}

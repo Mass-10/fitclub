@@ -14,7 +14,7 @@ const Booking = require('../models/Booking');
 // d'intégration où appeler l'API du prestataire de paiement choisi.
 const processPayment = async (req, res, next) => {
   try {
-    const { bookingId, paymentMethod, phoneNumber } = req.body;
+    const { bookingId, paymentMethod, phoneNumber, cardDetails } = req.body;
 
     if (!bookingId || !paymentMethod) {
       return res.status(400).json({ message: 'bookingId et paymentMethod sont requis' });
@@ -22,6 +22,25 @@ const processPayment = async (req, res, next) => {
 
     if (!['wave', 'orange_money', 'card'].includes(paymentMethod)) {
       return res.status(400).json({ message: 'Méthode de paiement invalide' });
+    }
+
+    if (paymentMethod === 'card') {
+      if (!cardDetails || !cardDetails.number || !cardDetails.expiry || !cardDetails.cvv) {
+        return res.status(400).json({ message: 'Détails de carte incomplets' });
+      }
+
+      const normalizedNumber = String(cardDetails.number).replace(/\s+/g, '');
+      if (!/^\d{12,19}$/.test(normalizedNumber)) {
+        return res.status(400).json({ message: 'Numéro de carte invalide' });
+      }
+
+      if (!/^(0[1-9]|1[0-2])\/(\d{2}|\d{4})$/.test(cardDetails.expiry)) {
+        return res.status(400).json({ message: 'Date d\'expiration invalide (MM/AA ou MM/AAAA)' });
+      }
+
+      if (!/^\d{3,4}$/.test(String(cardDetails.cvv))) {
+        return res.status(400).json({ message: 'CVV invalide' });
+      }
     }
 
     if ((paymentMethod === 'wave' || paymentMethod === 'orange_money') && !phoneNumber) {
@@ -48,7 +67,7 @@ const processPayment = async (req, res, next) => {
 
     booking.paymentMethod = paymentMethod;
     booking.paymentId = paymentId;
-    booking.paymentStatus = 'completed'; // simulation : toujours réussi
+    booking.paymentStatus = 'completed';
     await booking.save();
 
     res.json({
