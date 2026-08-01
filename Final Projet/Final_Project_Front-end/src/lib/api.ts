@@ -11,18 +11,6 @@ const API_BASE_URL = normalizeApiBaseUrl(
     (typeof window !== "undefined" ? `${window.location.origin}/api` : "/api")
 );
 
-// Même origine que l'API mais sans le suffixe "/api", pour construire
-// les URLs des fichiers statiques (photos de profil dans /uploads).
-export const SERVER_BASE_URL = API_BASE_URL.replace(/\/api$/, "");
-
-// Construit l'URL complète d'une photo de profil à partir du chemin
-// relatif renvoyé par le backend (ex: "/uploads/avatars/xxx.jpg").
-export const getPhotoUrl = (photoUrl?: string | null) => {
-  if (!photoUrl) return null;
-  if (/^https?:\/\//.test(photoUrl)) return photoUrl;
-  return `${SERVER_BASE_URL}${photoUrl}`;
-};
-
 type ApiErrorPayload = {
   message?: string;
 };
@@ -40,7 +28,6 @@ export type AuthUser = {
   city: string;
   country: string;
   createdAt: string;
-  photoUrl: string;
 };
 
 export type LoginResponse = {
@@ -179,30 +166,6 @@ export const updateCurrentUser = async (token: string, payload: UpdateProfilePay
   });
 };
 
-export const uploadProfilePhoto = async (token: string, file: File) => {
-  const formData = new FormData();
-  formData.append("photo", file);
-
-  const response = await fetch(`${API_BASE_URL}/auth/me/photo`, {
-    method: "PATCH",
-    headers: { Authorization: `Bearer ${token}` }, // pas de Content-Type : le navigateur le gère (multipart + boundary)
-    body: formData,
-  });
-
-  const payload = (await readPayload<{ user: AuthUser }>(response)) as
-    | { user: AuthUser }
-    | ApiErrorPayload
-    | null;
-
-  if (!response.ok) {
-    const message =
-      (payload as ApiErrorPayload | null)?.message ?? "Échec de l'envoi de la photo.";
-    throw new Error(message);
-  }
-
-  return payload as { user: AuthUser };
-};
-
 export const getDashboardOverview = async (token: string) => {
   return apiRequest<DashboardOverview>("/dashboard/overview", { token });
 };
@@ -337,25 +300,6 @@ export const getMyCourses = async (token: string) => {
   return apiRequest<{ courses: Course[] }>("/courses/mine", { token });
 };
 
-// Cours favoris de l'utilisateur connecté
-export const getFavoriteCourses = async (token: string) => {
-  return apiRequest<{ courses: Course[] }>("/courses/favorites", { token });
-};
-
-export const addFavoriteCourse = async (token: string, courseId: string) => {
-  return apiRequest<{ message: string }>(`/courses/${courseId}/favorite`, {
-    method: "POST",
-    token,
-  });
-};
-
-export const removeFavoriteCourse = async (token: string, courseId: string) => {
-  return apiRequest<{ message: string }>(`/courses/${courseId}/favorite`, {
-    method: "DELETE",
-    token,
-  });
-};
-
 // Client inscrit à un cours, tel que renvoyé (populé) par /bookings/course/:courseId
 export type CourseBookingClient = {
   id: string;
@@ -385,7 +329,9 @@ export const createBooking = async (token: string, payload: BookingPayload) => {
 export const getMyBookings = async (token: string) => {
   return apiRequest<{ bookings: Booking[] }>("/bookings/me", { token });
 };
-
+export const getBookingById = async (token: string, bookingId: string) => {
+  return apiRequest<{ booking: Booking }>(`/bookings/${bookingId}`, { token });
+};
 // Payment API Functions
 export const processPayment = async (token: string, payload: PaymentPayload) => {
   return apiRequest<{ payment: { id: string; status: string; redirectUrl?: string } }>("/payments/process", {

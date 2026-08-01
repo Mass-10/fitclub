@@ -29,11 +29,6 @@ const userSchema = new mongoose.Schema(
       default: 'client',
     },
     phone: { type: String, default: '' },
-    photoUrl: { type: String, default: '' }, // chemin relatif vers l'image de profil (ex: /uploads/avatars/xxx.jpg)
-    favoriteCourses: {
-      type: [{ type: String, ref: 'Course' }],
-      default: [],
-    },
     birthDate: { type: String, default: '' }, // stocké tel quel (format date HTML)
     address: { type: String, default: '' },
     city: { type: String, default: '' },
