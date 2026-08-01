@@ -16,7 +16,13 @@
     "express": "^4.19.2",
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.5.0",
+<<<<<<< HEAD
     "morgan": "^1.10.0"
+=======
+    "morgan": "^1.10.0",
+    "multer": "^2.2.0",
+    "stripe": "^22.3.2"
+>>>>>>> dc8b12b325dc8c453b3376b318da63263168cbee
   },
   "devDependencies": {
     "nodemon": "^3.1.4"
