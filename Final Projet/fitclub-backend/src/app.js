@@ -24,13 +24,43 @@ const allowedOrigins = (process.env.CLIENT_URL || '')
   .map((o) => o.trim().replace(/\/$/, ''))
   .filter(Boolean);
 
+// Autorise automatiquement :
+// - localhost / 127.0.0.1 sur n'importe quel port (développement local)
+// - n'importe quel sous-domaine *.vercel.app (aperçus de déploiement Vercel)
+const isLocalhostOrigin = (origin) => {
+  try {
+    const { hostname } = new URL(origin);
+    return hostname === 'localhost' || hostname === '127.0.0.1';
+  } catch {
+    return false;
+  }
+};
+
+const isVercelPreviewOrigin = (origin) => {
+  try {
+    const { hostname } = new URL(origin);
+    return hostname.endsWith('.vercel.app');
+  } catch {
+    return false;
+  }
+};
+
+const isAllowedOrigin = (origin) => {
+  if (allowedOrigins.length === 0) return true;
+  return (
+    allowedOrigins.includes(origin) ||
+    isLocalhostOrigin(origin) ||
+    isVercelPreviewOrigin(origin)
+  );
+};
+
 app.use(
   cors({
     origin: (origin, callback) => {
       // Pas d'origine (ex : Postman, curl, requêtes serveur-à-serveur) : autorisé
       if (!origin) return callback(null, true);
       const normalized = origin.replace(/\/$/, '');
-      if (allowedOrigins.length === 0 || allowedOrigins.includes(normalized)) {
+      if (isAllowedOrigin(normalized)) {
         return callback(null, true);
       }
       console.warn(`[CORS] Origine refusée : ${origin}`);
