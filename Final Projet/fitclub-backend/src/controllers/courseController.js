@@ -159,6 +159,50 @@ const removeCoachFromCourse = async (req, res, next) => {
   }
 };
 
+// @desc    Liste des cours favoris de l'utilisateur connecté
+// @route   GET /api/courses/favorites
+// @access  Privé
+const getFavoriteCourses = async (req, res, next) => {
+  try {
+    const user = await User.findById(req.user._id);
+    const courses = await Course.find({ _id: { $in: user.favoriteCourses } })
+      .sort('_id')
+      .populate('coaches', 'name email role');
+    const withSpots = await Promise.all(courses.map(withAvailability));
+    res.json({ courses: withSpots });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Ajouter un cours aux favoris
+// @route   POST /api/courses/:id/favorite
+// @access  Privé
+const addFavoriteCourse = async (req, res, next) => {
+  try {
+    const course = await Course.findById(req.params.id);
+    if (!course) {
+      return res.status(404).json({ message: 'Cours introuvable' });
+    }
+    await User.findByIdAndUpdate(req.user._id, { $addToSet: { favoriteCourses: course._id } });
+    res.json({ message: 'Cours ajouté aux favoris' });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Retirer un cours des favoris
+// @route   DELETE /api/courses/:id/favorite
+// @access  Privé
+const removeFavoriteCourse = async (req, res, next) => {
+  try {
+    await User.findByIdAndUpdate(req.user._id, { $pull: { favoriteCourses: req.params.id } });
+    res.json({ message: 'Cours retiré des favoris' });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getCourses,
   getCourseById,
@@ -166,4 +210,7 @@ module.exports = {
   getCourseCoaches,
   addCoachToCourse,
   removeCoachFromCourse,
+  getFavoriteCourses,
+  addFavoriteCourse,
+  removeFavoriteCourse,
 };
