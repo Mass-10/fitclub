@@ -1,6 +1,15 @@
-const API_BASE_URL =
+// Normalise l'URL de base de l'API : garantit que le suffixe "/api" est présent.
+// Corrige les erreurs de configuration du type "https://api.example.com" (sans /api)
+// qui provoquaient des erreurs "failed to fetch" / 404 sur les routes.
+const normalizeApiBaseUrl = (url: string): string => {
+  const trimmed = url.replace(/\/+$/, "");
+  return trimmed.endsWith("/api") ? trimmed : `${trimmed}/api`;
+};
+
+const API_BASE_URL = normalizeApiBaseUrl(
   import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, "") ??
-  (typeof window !== "undefined" ? `${window.location.origin}/api` : "/api");
+    (typeof window !== "undefined" ? `${window.location.origin}/api` : "/api")
+);
 
 // Même origine que l'API mais sans le suffixe "/api", pour construire
 // les URLs des fichiers statiques (photos de profil dans /uploads).
