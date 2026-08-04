@@ -15,6 +15,7 @@ import BookingConfirmationPage from "./Components/BookingConfirmationPage";
 import BookingDetailPage from "./Components/BookingDetailPage";
 import DashboardMyCoursesPage from "./Components/DashboardMyCoursesPage";
 import DashboardCourseStudentsPage from "./Components/DashboardCourseStudentsPage";
+import DashboardFavoritesPage from "./Components/DashboardFavoritesPage";
 import Overview from "./Components/Overview";
 import { readStoredToken, readStoredUser, userCanAccessDashboard, userIsAdmin, userIsCoach } from "./lib/auth";
 import {
@@ -113,8 +114,9 @@ export default function App() {
             {/* Dashboard */}
             <Route element={<RequireAuth />}>
                 <Route path="/page-dashboard" element={<DashboardLayout />}>
-                    <Route index element={<Overview />} />
+<Route index element={<Overview />} />
                     <Route path="courses" element={<DashboardCoursesPage />} />
+                    <Route path="favorites" element={<DashboardFavoritesPage />} />
                     <Route path="bookings" element={<DashboardBookingsPage />} />
                     <Route path="bookings/:bookingId" element={<BookingDetailPage />} />
                     <Route element={<RequireAdminOnly />}>

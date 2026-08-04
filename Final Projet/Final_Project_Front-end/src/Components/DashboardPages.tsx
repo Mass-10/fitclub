@@ -68,107 +68,9 @@ const createProfileForm = (user: AuthUser | null): UpdateProfilePayload => {
   };
 };
 
-const FALLBACK_COURSES: Course[] = [
-  {
-    id: "course_1",
-    title: "Base Endurance",
-    description: "",
-    duration: 60,
-    instructor: "",
-    schedule: { day: "Lundi", time: "09:00 - 10:00" },
-  },
-  {
-    id: "course_2",
-    title: "Base HIIT",
-    description: "",
-    duration: 45,
-    instructor: "",
-    schedule: { day: "Lundi", time: "10:30 - 11:15" },
-  },
-  {
-    id: "course_3",
-    title: "Base Force",
-    description: "",
-    duration: 60,
-    instructor: "",
-    schedule: { day: "Mardi", time: "09:00 - 10:00" },
-  },
-  {
-    id: "course_4",
-    title: "Souplesse",
-    description: "",
-    duration: 45,
-    instructor: "Coach Fatou",
-    schedule: { day: "Mardi", time: "18:00 - 18:45" },
-  },
-  {
-    id: "course_5",
-    title: "Cardio",
-    description: "",
-    duration: 45,
-    instructor: "",
-    schedule: { day: "Mercredi", time: "09:00 - 09:45" },
-  },
-  {
-    id: "course_6",
-    title: "Souffle",
-    description: "",
-    duration: 30,
-    instructor: "",
-    schedule: { day: "Mercredi", time: "20:00 - 20:30" },
-  },
-  {
-    id: "course_7",
-    title: "Power Training",
-    description: "",
-    duration: 60,
-    instructor: "",
-    schedule: { day: "Jeudi", time: "09:00 - 10:00" },
-  },
-  {
-    id: "course_8",
-    title: "Yoga Flow",
-    description: "",
-    duration: 45,
-    instructor: "",
-    schedule: { day: "Jeudi", time: "19:00 - 19:45" },
-  },
-  {
-    id: "course_9",
-    title: "HIIT avancé",
-    description: "",
-    duration: 45,
-    instructor: "",
-    schedule: { day: "Vendredi", time: "09:00 - 09:45" },
-  },
-  {
-    id: "course_10",
-    title: "Mobilité",
-    description: "",
-    duration: 30,
-    instructor: "",
-    schedule: { day: "Vendredi", time: "21:00 - 21:30" },
-  },
-  {
-    id: "course_11",
-    title: "Endurance matinale",
-    description: "",
-    duration: 60,
-    instructor: "",
-    schedule: { day: "Samedi", time: "09:00 - 10:00" },
-  },
-  {
-    id: "course_12",
-    title: "Renforcement musculaire",
-    description: "",
-    duration: 45,
-    instructor: "",
-    schedule: { day: "Samedi", time: "16:00 - 16:45" },
-  },
-];
-
 export function DashboardCoursesPage() {
-  const [courses, setCourses] = useState<Course[]>(FALLBACK_COURSES);
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [coachesMap, setCoachesMap] = useState<Record<string, CourseCoach[]>>({});
   const [error, setError] = useState("");
   const [favoriteIds, setFavoriteIds] = useState<Set<string>>(new Set());
@@ -180,13 +82,17 @@ export function DashboardCoursesPage() {
     const loadCourses = async () => {
       try {
         const response = await getCourses();
-        if (isMounted && response.courses.length > 0) {
+        if (isMounted) {
           setCourses(response.courses);
           setError("");
         }
       } catch {
         if (isMounted) {
-          setError("Impossible de charger les cours depuis l'API. Affichage des données locales.");
+          setError("Impossible de charger les cours depuis l'API.");
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
         }
       }
     };
@@ -258,12 +164,20 @@ export function DashboardCoursesPage() {
 
   return (
     <DashboardSection title="Courses" subtitle="Planification des sessions et disponibilites.">
+      {isLoading ? (
+        <p className="xl:col-span-2 text-sm text-gray-600 dark:text-gray-300">Chargement des cours...</p>
+      ) : null}
       {error ? (
         <p className="xl:col-span-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-700">
           {error}
         </p>
       ) : null}
 
+      {!isLoading && courses.length === 0 ? (
+        <p className="xl:col-span-2 text-sm text-gray-600 dark:text-gray-300">Aucun cours disponible pour le moment.</p>
+      ) : null}
+
+      {!isLoading && courses.length > 0 ? (
       <section className="rounded-xl border border-gray-200 p-4 dark:border-gray-800 xl:col-span-2">
         <div className="overflow-x-auto">
           <table className="w-full min-w-120 text-left text-sm">
@@ -317,6 +231,7 @@ export function DashboardCoursesPage() {
           </table>
         </div>
       </section>
+      ) : null}
     </DashboardSection>
   );
 }

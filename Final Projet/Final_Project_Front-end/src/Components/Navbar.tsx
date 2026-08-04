@@ -14,7 +14,7 @@ type NavbarProps = {
 
 function Navbar({ onToggle, isDark, isSidebarOpen, onOpenSidebar }: NavbarProps) {
     return (
-        <header className="top-0 left-0 right-0 z-20 lg:left-54">
+        <header className="dashboard-header">
             <div className="flex h-16 items-center justify-between rounded-b-2xl bg-white px-4 shadow-xl dark:bg-gray-900 dark:text-gray-100 sm:px-6">
                 <div className="flex min-w-0 items-center gap-2 sm:gap-4">
                     <button

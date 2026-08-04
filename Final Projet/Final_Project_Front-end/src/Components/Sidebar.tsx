@@ -22,6 +22,7 @@ type MenuItem = {
 const dashboardItems: MenuItem[] = [
     { label: "Overview", icon: iconOverview, to: "/page-dashboard", end: true },
     { label: "Courses", icon: iconCourses, to: "/page-dashboard/courses" },
+    { label: "Mes favoris", icon: iconCourses, to: "/page-dashboard/favorites" },
     { label: "Bookings", icon: iconCourses, to: "/page-dashboard/bookings" },
 ];
 
@@ -179,11 +180,11 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                             <span>Favoris</span>
                         </div>
 
-                        <div className="space-y-1.5">
+<div className="space-y-1.5">
                             {favoriteCourses.map((course) => (
                                 <NavLink
                                     key={course.id}
-                                    to="/page-dashboard/courses"
+                                    to="/page-dashboard/favorites"
                                     onClick={onClose}
                                     title={isCollapsed ? course.title : undefined}
                                     className={({ isActive }) =>

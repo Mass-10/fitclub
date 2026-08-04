@@ -6,9 +6,9 @@ import img3 from "../assets/img (3).webp";
 import img4 from "../assets/photo (1).jpg";
 import img5 from "../assets/photo (2).jpg";
 import img8 from "../assets/photo (5).jpg";
-import { getCourses, type Course } from "../lib/api";
+import { getCourses, getFavoriteCourses, addFavoriteCourse, removeFavoriteCourse, type Course } from "../lib/api";
 import { getCourseSlugFromId } from "../lib/courses";
-import { readStoredUser, userIsAdmin } from "../lib/auth";
+import { readStoredToken, readStoredUser, userIsAdmin } from "../lib/auth";
 
 // Les images sont des assets locaux au frontend : l'API ne les connaît pas,
 // on les associe donc ici à chaque cours via son identifiant fixe (course_1..course_6).
@@ -220,6 +220,9 @@ const FALLBACK_CLASSES: Course[] = [
 export default function Cours() {
     const [classes, setClasses] = useState<Course[]>(FALLBACK_CLASSES);
     const [isLoadingError, setIsLoadingError] = useState(false);
+    const [favoriteIds, setFavoriteIds] = useState<Set<string>>(new Set());
+    const token = readStoredToken();
+    const user = readStoredUser();
 
     useEffect(() => {
         let isMounted = true;
@@ -238,12 +241,54 @@ export default function Cours() {
             }
         };
 
+        // Charge les favoris de l'utilisateur connecté (client ou coach)
+        const loadFavorites = async () => {
+            if (!token) return;
+            try {
+                const response = await getFavoriteCourses(token);
+                if (isMounted) {
+                    setFavoriteIds(new Set(response.courses.map((c) => c.id)));
+                }
+            } catch (err) {
+                console.error("Erreur chargement favoris", err);
+            }
+        };
+
         void loadCourses();
+        void loadFavorites();
 
         return () => {
             isMounted = false;
         };
-    }, []);
+    }, [token]);
+
+    const toggleFavorite = async (courseId: string) => {
+        if (!token) return;
+        const isFavorite = favoriteIds.has(courseId);
+
+        // Mise à jour optimiste
+        setFavoriteIds((prev) => {
+            const next = new Set(prev);
+            if (isFavorite) next.delete(courseId);
+            else next.add(courseId);
+            return next;
+        });
+
+        try {
+            if (isFavorite) await removeFavoriteCourse(token, courseId);
+            else await addFavoriteCourse(token, courseId);
+            window.dispatchEvent(new Event("favorites-changed"));
+        } catch (err) {
+            console.error("Erreur mise à jour favori", err);
+            // Annule le changement optimiste en cas d'échec
+            setFavoriteIds((prev) => {
+                const next = new Set(prev);
+                if (isFavorite) next.add(courseId);
+                else next.delete(courseId);
+                return next;
+            });
+        }
+    };
 
     const cardsPerPage = 3;
     const [currentPage, setCurrentPage] = useState(0);
@@ -295,11 +340,32 @@ export default function Cours() {
                     >
                         {visibleClasses.map((sportClass) => (
                             <article key={sportClass.id} className="group flex h-full flex-col rounded-lg bg-[#222222]">
-                                <img
-                                    src={COURSE_IMAGES[sportClass.id]}
-                                    alt={sportClass.title}
-                                    className="h-56 w-full rounded-t-lg object-cover"
-                                />
+                                <div className="relative">
+                                    <img
+                                        src={COURSE_IMAGES[sportClass.id]}
+                                        alt={sportClass.title}
+                                        className="h-56 w-full rounded-t-lg object-cover"
+                                    />
+                                    {token && !userIsAdmin(user) && (
+                                        <button
+                                            type="button"
+                                            onClick={() => toggleFavorite(sportClass.id)}
+                                            aria-label={
+                                                favoriteIds.has(sportClass.id)
+                                                    ? `Retirer ${sportClass.title} des favoris`
+                                                    : `Ajouter ${sportClass.title} aux favoris`
+                                            }
+                                            title={
+                                                favoriteIds.has(sportClass.id)
+                                                    ? "Retirer des favoris"
+                                                    : "Ajouter aux favoris"
+                                            }
+                                            className="absolute top-2 right-2 flex h-9 w-9 items-center justify-center rounded-full bg-black/50 text-lg text-orange-300 transition hover:bg-black/70"
+                                        >
+                                            {favoriteIds.has(sportClass.id) ? "★" : "☆"}
+                                        </button>
+                                    )}
+                                </div>
                                 <div className="flex flex-1 flex-col space-y-4 p-6">
                                     <h3 className="text-xl font-bold text-gray-300">{sportClass.title}</h3>
                                     <p className="flex-1 text-sm text-gray-300">{sportClass.description}</p>
