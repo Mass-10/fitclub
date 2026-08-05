@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { getCourseBookings, type CourseBooking } from "../lib/api";
 import { readStoredToken } from "../lib/auth";
 
-const contentClassName = "min-h-screen bg-white px-4 pb-6 pt-20 dark:bg-gray-950 sm:px-6 lg:ml-54 lg:pt-21";
+const contentClassName = "dashboard-content min-h-screen bg-white px-4 pb-6 pt-20 dark:bg-gray-950 sm:px-6 lg:pt-21";
 
 const SUBSCRIPTION_LABELS: Record<string, string> = {
     session: "Par séance",

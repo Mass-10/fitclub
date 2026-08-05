@@ -8,3 +8,25 @@ body,
     min-height: 100%;
     margin: 0;
 }
+
+/* Header fixe du dashboard : suit la largeur de la sidebar sur desktop */
+.dashboard-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 20;
+}
+
+@media (min-width: 1024px) {
+    .dashboard-header {
+        left: var(--sidebar-w, 13.5rem);
+    }
+}
+
+/* Contenu du dashboard : décalé à droite de la sidebar sur desktop */
+@media (min-width: 1024px) {
+    .dashboard-content {
+        margin-left: var(--sidebar-w, 13.5rem);
+    }
+}

@@ -11,25 +11,25 @@ import type { DashboardOverview } from "../lib/api";
 import { readStoredToken } from "../lib/auth";
 import type { DashboardOutletContext } from "./Page";
 
-const defaultOverview: DashboardOverview = {
+const emptyOverview: DashboardOverview = {
     stats: [
-        { id: "views", title: "Views", value: 7232, change: "+11.2%", trend: "up" },
-        { id: "visits", title: "Visits", value: 3537, change: "+2.2%", trend: "up" },
-        { id: "newUsers", title: "New Users", value: 396, change: "+3.7%", trend: "up" },
-        { id: "activeUsers", title: "Active Users", value: 1232, change: "+4.3%", trend: "up" },
+        { id: "views", title: "Views", value: 0, change: "+0%", trend: "up" },
+        { id: "visits", title: "Visits", value: 0, change: "+0%", trend: "up" },
+        { id: "newUsers", title: "New Users", value: 0, change: "+0%", trend: "up" },
+        { id: "activeUsers", title: "Active Users", value: 0, change: "+0%", trend: "up" },
     ],
     totalUsers: {
         labels: ["Jan", "Fev", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-        thisYear: [43000, 10000, 43200, 34940, 34039, 30420, 21109, 29393, 22943, 39309, 95765, 3594],
-        lastYear: [53440, 33340, 52340, 38393, 48385, 38572, 22594, 99284, 93348, 23942, 34928, 34953],
+        thisYear: Array(12).fill(0),
+        lastYear: Array(12).fill(0),
     },
     trafficByDevice: {
-        labels: ["Linux", "Mac", "iOS", "Windows", "Android", "Other"],
-        values: [41000, 10040, 24200, 20324, 60953, 32452],
+        labels: ["iOS", "Android", "Windows", "Mac", "Linux", "Other"],
+        values: Array(6).fill(0),
     },
     trafficByLocation: {
-        labels: ["Senegal", "Guinee", "Gambie", "Other"],
-        values: [42, 23, 14, 21],
+        labels: [],
+        values: [],
     },
 };
 
@@ -37,7 +37,8 @@ const formatNumber = (value: number) => new Intl.NumberFormat("fr-FR").format(va
 
 export default function Overview() {
     const { isDark } = useOutletContext<DashboardOutletContext>();
-    const [data, setData] = useState<DashboardOverview>(defaultOverview);
+    const [data, setData] = useState<DashboardOverview>(emptyOverview);
+    const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState("");
 
     useEffect(() => {
@@ -58,7 +59,11 @@ export default function Overview() {
                 }
             } catch {
                 if (isMounted) {
-                    setError("Impossible de charger les donnees API. Affichage des donnees locales.");
+                    setError("Impossible de charger les données depuis l'API.");
+                }
+            } finally {
+                if (isMounted) {
+                    setIsLoading(false);
                 }
             }
         };
@@ -74,9 +79,12 @@ export default function Overview() {
     const cardColors = useMemo(() => ["bg-blue-100", "bg-purple-100", "bg-orange-100", "bg-red-100"], []);
 
     return (
-        <div className="min-h-screen bg-white px-4 pb-6 pt-20 dark:bg-gray-950 sm:px-6 lg:ml-54 lg:pt-21">
+        <div className="dashboard-content min-h-screen bg-white px-4 pb-6 pt-20 dark:bg-gray-950 sm:px-6 lg:pt-21">
             <div>
                 <h2 className="font-bold text-black dark:text-white">Overview</h2>
+                {isLoading ? (
+                    <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">Chargement des données...</p>
+                ) : null}
                 {error ? (
                     <p className="mt-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-700">
                         {error}
